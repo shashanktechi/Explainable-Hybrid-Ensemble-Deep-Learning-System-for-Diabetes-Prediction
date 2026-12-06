@@ -162,3 +162,31 @@ class TestPrediction:
         assert "Diabetic" in summary
         assert "78%" in summary
         assert "High risk band" in summary
+
+    def test_cors_allows_deployed_vercel_origin_and_normalizes_trailing_slashes(self, client, monkeypatch):
+        from backend.app.config import Settings
+
+        monkeypatch.delenv("CORS_ORIGINS", raising=False)
+        default_settings = Settings(_env_file=None, database_url="sqlite://", jwt_secret="test-secret")
+        assert "https://glucosense-nine.vercel.app" in default_settings.cors_origin_list
+
+        custom_settings = Settings(
+            _env_file=None,
+            database_url="sqlite://",
+            jwt_secret="test-secret",
+            cors_origins="https://glucosense-nine.vercel.app/ , http://localhost:5173/",
+        )
+        assert custom_settings.cors_origin_list == [
+            "https://glucosense-nine.vercel.app",
+            "http://localhost:5173",
+        ]
+
+        preflight = client.options(
+            "/api/health",
+            headers={
+                "Origin": "https://glucosense-nine.vercel.app",
+                "Access-Control-Request-Method": "GET",
+            },
+        )
+        assert preflight.status_code == 200
+        assert preflight.headers.get("access-control-allow-origin") == "https://glucosense-nine.vercel.app"

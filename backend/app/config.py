@@ -38,7 +38,12 @@ class Settings(BaseSettings):
     otp_max_attempts: int = 5
 
     # CORS
-    cors_origins: str = "http://localhost:3000"  # comma-separated if multiple
+    cors_origins: str = (
+        "https://glucosense-nine.vercel.app,"
+        "http://localhost:5173,"
+        "http://127.0.0.1:5173,"
+        "http://localhost:3000"
+    )  # comma-separated if multiple
 
     # ML model (resolved from repository root so starting from backend/ works)
     model_version: str = "idpd-v1"
@@ -63,8 +68,12 @@ class Settings(BaseSettings):
 
     @property
     def cors_origin_list(self) -> list[str]:
-        """Split comma-separated CORS_ORIGINS into a list."""
-        return [origin.strip() for origin in self.cors_origins.split(",")]
+        """Split comma-separated CORS_ORIGINS into normalized origin strings."""
+        return [
+            origin.strip().rstrip("/")
+            for origin in self.cors_origins.split(",")
+            if origin.strip()
+        ]
 
 
 settings = Settings()  # type: ignore[call-arg]

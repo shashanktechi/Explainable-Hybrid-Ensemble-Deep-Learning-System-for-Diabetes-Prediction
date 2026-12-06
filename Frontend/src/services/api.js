@@ -1,7 +1,10 @@
 import axios from 'axios';
 
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
+const DEFAULT_API_BASE_URL = import.meta.env.PROD
+  ? 'https://explainable-hybrid-ensemble-deep.onrender.com'
+  : '';
+const BASE_URL = (import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL).replace(/\/+$/, '');
 
 // ── Axios Instance ──
 const http = axios.create({
