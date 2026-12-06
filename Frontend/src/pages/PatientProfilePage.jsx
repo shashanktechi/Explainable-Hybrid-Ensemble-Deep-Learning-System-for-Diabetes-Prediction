@@ -706,15 +706,12 @@ function PatientDirectory() {
   );
 }
 
-// ── Main PatientProfilePage ──
-export default function PatientProfilePage() {
-  const { id } = useParams();
+function PatientProfileDetail({ id }) {
   const navigate = useNavigate();
   const [patient, setPatient] = useState(null);
-  const [loading, setLoading] = useState(!!id);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!id) return;
     let cancelled = false;
 
     apiGetPatient(id)
@@ -743,10 +740,6 @@ export default function PatientProfilePage() {
       cancelled = true;
     };
   }, [id]);
-
-  if (!id) {
-    return <PatientDirectory />;
-  }
 
   const handleNavigateToPrediction = (predictionId) => {
     navigate(`/result/${predictionId}`);
@@ -860,4 +853,13 @@ export default function PatientProfilePage() {
       </div>
     </motion.div>
   );
+}
+
+// ── Main PatientProfilePage ──
+export default function PatientProfilePage() {
+  const { id } = useParams();
+  if (!id) {
+    return <PatientDirectory />;
+  }
+  return <PatientProfileDetail key={id} id={id} />;
 }

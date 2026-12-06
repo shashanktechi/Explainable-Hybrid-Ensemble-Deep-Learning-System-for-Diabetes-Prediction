@@ -23,10 +23,20 @@ http.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem('xai_hedl_token');
-      localStorage.removeItem('xai_hedl_user');
-      if (window.location.pathname !== '/login') {
-        window.location.href = '/login';
+      const authHeader =
+        error.config?.headers?.Authorization || error.config?.headers?.authorization;
+      const requestToken =
+        typeof authHeader === 'string' && /^Bearer\s+/i.test(authHeader)
+          ? authHeader.replace(/^Bearer\s+/i, '')
+          : null;
+      const currentToken = localStorage.getItem('xai_hedl_token');
+
+      if (requestToken === currentToken) {
+        localStorage.removeItem('xai_hedl_token');
+        localStorage.removeItem('xai_hedl_user');
+        if (window.location.pathname !== '/login') {
+          window.location.href = '/login';
+        }
       }
     }
     return Promise.reject(error);

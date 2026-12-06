@@ -105,7 +105,7 @@ export default function LoginPage() {
             </div>
             <div className="text-center">
               <h1 className="font-heading text-2xl font-bold text-slate-900 dark:text-slate-100">
-                XAI-HEDL
+                GlycoSage
               </h1>
               <p className="mt-1 font-body text-sm text-slate-600 dark:text-slate-400">
                 Sign in to your account

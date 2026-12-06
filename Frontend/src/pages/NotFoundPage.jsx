@@ -223,7 +223,7 @@ export default function NotFoundPage() {
           transition={{ duration: 0.4, delay: 0.8 }}
           className="mt-4 text-xs text-slate-400 dark:text-slate-500"
         >
-          XAI-HEDL • Explainable Hybrid Ensemble Deep Learning
+          GlycoSage • Explainable Hybrid Ensemble Deep Learning
         </motion.p>
       </motion.div>
     </motion.div>

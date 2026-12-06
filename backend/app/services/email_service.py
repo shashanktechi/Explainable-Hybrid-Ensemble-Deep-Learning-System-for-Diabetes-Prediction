@@ -1,10 +1,14 @@
-"""SMTP delivery for OTP security emails and patient clinical PDF reports."""
+"""Brevo transactional HTTP email delivery for OTP security emails and PDF reports."""
 
+import base64
 import html
-import smtplib
 from email.message import EmailMessage
 
+import requests
+
 from backend.app.config import settings
+
+BREVO_EMAIL_API_URL = "https://api.brevo.com/v3/smtp/email"
 
 
 class EmailDeliveryError(RuntimeError):
@@ -12,7 +16,7 @@ class EmailDeliveryError(RuntimeError):
 
 
 def email_delivery_configured() -> bool:
-    return all((settings.smtp_host, settings.smtp_username, settings.smtp_password, settings.smtp_from_email))
+    return all((settings.brevo_api_key, settings.email_from))
 
 
 def _render_branded_html(
@@ -20,7 +24,7 @@ def _render_branded_html(
     body_html: str,
     footer_note: str,
 ) -> str:
-    """Build an inline-CSS, table-based 600px HTML email matching the XAI-HEDL palette."""
+    """Build an inline-CSS, table-based 600px HTML email matching the GlycoSage palette."""
     safe_title = html.escape(title)
     safe_footer = html.escape(footer_note)
     return (
@@ -36,7 +40,7 @@ def _render_branded_html(
         # Header bar
         '<tr><td style="background-color:#0B1F3A;padding:20px 28px;border-bottom:3px solid #14B8A6;">'
         '<p style="margin:0;font-size:18px;font-weight:700;letter-spacing:0.5px;color:#FFFFFF;">'
-        'XAI-HEDL'
+        'GlycoSage'
         '</p>'
         '<p style="margin:4px 0 0 0;font-size:12px;color:#5EEAD4;">'
         'Explainable Hybrid Ensemble Deep Learning System'
@@ -59,28 +63,57 @@ def _render_branded_html(
     )
 
 
-def _send_email_message(message: EmailMessage) -> None:
+def _send_brevo_email(
+    *,
+    recipient: str,
+    subject: str,
+    html_content: str,
+    text_content: str,
+    attachment: tuple[str, bytes] | None = None,
+) -> None:
     if not email_delivery_configured():
         raise EmailDeliveryError("Email delivery is not configured")
+
+    payload: dict = {
+        "sender": {"name": "GlycoSage", "email": settings.email_from},
+        "to": [{"email": recipient}],
+        "subject": subject,
+        "htmlContent": html_content,
+        "textContent": text_content,
+    }
+    if attachment is not None:
+        filename, content_bytes = attachment
+        payload["attachment"] = [
+            {
+                "name": filename,
+                "content": base64.b64encode(content_bytes).decode("ascii"),
+            }
+        ]
+
     try:
-        with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=10) as smtp:
-            smtp.ehlo()
-            smtp.starttls()
-            smtp.ehlo()
-            smtp.login(settings.smtp_username, settings.smtp_password)
-            smtp.send_message(message)
-    except (OSError, smtplib.SMTPException) as exc:
+        response = requests.post(
+            BREVO_EMAIL_API_URL,
+            headers={
+                "api-key": settings.brevo_api_key or "",
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+            },
+            json=payload,
+            timeout=10,
+        )
+        response.raise_for_status()
+    except requests.RequestException as exc:
         raise EmailDeliveryError("Could not deliver email") from exc
 
 
-def build_otp_email_message(recipient: str, purpose: str, code: str, expires_minutes: int) -> EmailMessage:
-    """Construct the multi-part plain-text + inline-HTML OTP email message."""
+def _build_otp_email_parts(purpose: str, code: str, expires_minutes: int) -> tuple[str, str, str]:
+    """Return (subject, plain_text, html_body) for OTP emails."""
     if purpose == "email_verification":
-        subject = "Verify your XAI-HEDL account"
+        subject = "Verify your GlycoSage account"
         action = "verify your email address"
         heading = "Verify Your Email Address"
     else:
-        subject = "Your XAI-HEDL password reset code"
+        subject = "Your GlycoSage password reset code"
         action = "reset your password"
         heading = "Reset Your Password"
 
@@ -111,10 +144,15 @@ def build_otp_email_message(recipient: str, purpose: str, code: str, expires_min
         body_html=body_html,
         footer_note="If you didn't request this code, you can safely ignore this email.",
     )
+    return subject, plain_text, html_body
 
+
+def build_otp_email_message(recipient: str, purpose: str, code: str, expires_minutes: int) -> EmailMessage:
+    """Construct the multi-part plain-text + inline-HTML OTP email message."""
+    subject, plain_text, html_body = _build_otp_email_parts(purpose, code, expires_minutes)
     message = EmailMessage()
     message["Subject"] = subject
-    message["From"] = settings.smtp_from_email or "noreply@xai-hedl.local"
+    message["From"] = settings.email_from or "noreply@glycosage.local"
     message["To"] = recipient
     message.set_content(plain_text)
     message.add_alternative(html_body, subtype="html")
@@ -124,8 +162,13 @@ def build_otp_email_message(recipient: str, purpose: str, code: str, expires_min
 def send_otp_email(recipient: str, purpose: str, code: str, expires_minutes: int) -> None:
     if not email_delivery_configured():
         raise EmailDeliveryError("Email delivery is not configured")
-    message = build_otp_email_message(recipient, purpose, code, expires_minutes)
-    _send_email_message(message)
+    subject, plain_text, html_body = _build_otp_email_parts(purpose, code, expires_minutes)
+    _send_brevo_email(
+        recipient=recipient,
+        subject=subject,
+        html_content=html_body,
+        text_content=plain_text,
+    )
 
 
 def send_report_email(
@@ -165,7 +208,7 @@ def send_report_email(
         '</p>'
     )
     html_body = _render_branded_html(
-        title="Your XAI-HEDL Clinical Risk Report",
+        title="Your GlycoSage Clinical Risk Report",
         body_html=body_html,
         footer_note=(
             "This AI-assisted report is intended for clinical decision support only and does not "
@@ -173,16 +216,10 @@ def send_report_email(
         ),
     )
 
-    message = EmailMessage()
-    message["Subject"] = f"Your XAI-HEDL Diabetes Risk Report — {patient_name}"
-    message["From"] = settings.smtp_from_email
-    message["To"] = recipient
-    message.set_content(plain_text)
-    message.add_alternative(html_body, subtype="html")
-    message.add_attachment(
-        pdf_bytes,
-        maintype="application",
-        subtype="pdf",
-        filename=filename,
+    _send_brevo_email(
+        recipient=recipient,
+        subject=f"Your GlycoSage Diabetes Risk Report — {patient_name}",
+        html_content=html_body,
+        text_content=plain_text,
+        attachment=(filename, pdf_bytes),
     )
-    _send_email_message(message)

@@ -40,10 +40,10 @@ def test_preprocessor_fits_and_selects_training_features():
 
 
 def test_preprocessor_uses_mean_imputer_and_minmax_scaler():
-    frame = pd.DataFrame({"x": [0.0, 10.0, None, 20.0]})
+    # Asymmetric values [0, 10, 30] -> mean = 40/3 (scales to 4/9) vs median = 10 (would scale to 1/3)
+    frame = pd.DataFrame({"x": [0.0, 10.0, None, 30.0]})
     prep = make_preprocessor(frame, ("x",), select_features=False).fit(frame, [0, 1, 0, 1])
     transformed = prep.transform(frame)
-    # Row 2 was None -> mean of [0, 10, 20] is 10.0 -> MinMax scaled to 0.5
-    assert transformed[2, 0] == pytest.approx(0.5)
+    assert transformed[2, 0] == pytest.approx(4 / 9)
     assert transformed[:, 0].min() == pytest.approx(0.0)
     assert transformed[:, 0].max() == pytest.approx(1.0)

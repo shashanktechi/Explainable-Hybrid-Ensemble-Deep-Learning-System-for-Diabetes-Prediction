@@ -122,7 +122,7 @@ def _build_pdf(
     story = []
 
     # ── Header ────────────────────────────────────────────────────────────────
-    story.append(Paragraph("XAI-HEDL Clinical Prediction Report", h1))
+    story.append(Paragraph("GlycoSage Clinical Prediction Report", h1))
     story.append(Paragraph("Explainable Hybrid Ensemble Deep Learning System for Diabetes Prediction", small))
     story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#14B8A6"), spaceAfter=12))
 

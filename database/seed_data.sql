@@ -1,5 +1,5 @@
 -- ============================================================
--- XAI-HEDL Seed Data  –  MySQL 8.0+
+-- GlycoSage Seed Data  –  MySQL 8.0+
 -- UUIDs are CHAR(32) hex without dashes (Uuid native_uuid=False)
 --
 -- Passwords (bcrypt $2b$12$):
@@ -16,7 +16,7 @@ VALUES (
     'admin@xaihedl.com',
     '$2b$12$TMAYYJ.5b6N5EXMGlcfRt.FrXTccBnKwj3/4K8tQBnv05Xk2O951q',
     'admin',
-    'XAI-HEDL Hospital'
+    'GlycoSage Hospital'
 );
 
 -- Doctor user
@@ -28,7 +28,7 @@ VALUES (
     'doctor@xaihedl.com',
     '$2b$12$6fUjFqdqff2ITDtGfv53VOa8WvvcCcpoRRF2GxmszqryG/yb8kIvO',
     'doctor',
-    'XAI-HEDL Hospital'
+    'GlycoSage Hospital'
 );
 
 -- Patient 1

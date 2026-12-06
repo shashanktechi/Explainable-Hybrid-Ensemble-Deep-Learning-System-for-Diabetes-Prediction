@@ -192,6 +192,8 @@ export default function PatientForm({ onSubmit, isLoading = false, defaultPatien
     register,
     handleSubmit,
     setValue,
+    getValues,
+    getFieldState,
     control,
     formState: { errors },
   } = useForm({
@@ -239,13 +241,20 @@ export default function PatientForm({ onSubmit, isLoading = false, defaultPatien
 
   useEffect(() => {
     if (!defaultPatientId || patients.length === 0) return;
+    if (getValues('patient_id') !== defaultPatientId) return;
     const match = patients.find((p) => p.patient_id === defaultPatientId);
     if (match) {
-      if (match.age) setValue('age', match.age, { shouldValidate: true });
-      if (match.gender) setValue('gender', match.gender, { shouldValidate: true });
-      setValue('patient_email', match.email || '', { shouldValidate: true });
+      if (match.age && !getFieldState('age').isDirty) {
+        setValue('age', match.age, { shouldValidate: true });
+      }
+      if (match.gender && !getFieldState('gender').isDirty) {
+        setValue('gender', match.gender, { shouldValidate: true });
+      }
+      if (!getFieldState('patient_email').isDirty) {
+        setValue('patient_email', match.email || '', { shouldValidate: true });
+      }
     }
-  }, [defaultPatientId, patients, setValue]);
+  }, [defaultPatientId, patients, setValue, getValues, getFieldState]);
 
   const handlePatientSelect = (e) => {
     const selectedId = e.target.value;

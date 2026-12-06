@@ -482,7 +482,7 @@ export default function LandingPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: 0.25, ease: [0.4, 0, 0.2, 1] }}
               >
-                XAI-HEDL combines hybrid ensemble deep learning with SHAP and LIME
+                GlycoSage combines hybrid ensemble deep learning with SHAP and LIME
                 explainability to give clinicians transparent, trustworthy diabetes risk
                 assessments.
               </motion.p>
@@ -581,7 +581,7 @@ export default function LandingPage() {
           <div className="text-center max-w-2xl mx-auto mb-14 md:mb-16">
             <h2 className="font-heading font-bold text-3xl md:text-4xl text-slate-900 dark:text-slate-100">
               How{' '}
-              <span className="gradient-text">XAI-HEDL</span>{' '}
+              <span className="gradient-text">GlycoSage</span>{' '}
               Works
             </h2>
             <p className="mt-4 text-base text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -611,7 +611,7 @@ export default function LandingPage() {
           <div className="text-center max-w-2xl mx-auto mb-14 md:mb-16">
             <h2 className="font-heading font-bold text-3xl md:text-4xl text-slate-900 dark:text-slate-100">
               Why Clinicians Trust{' '}
-              <span className="gradient-text">XAI-HEDL</span>
+              <span className="gradient-text">GlycoSage</span>
             </h2>
           </div>
 

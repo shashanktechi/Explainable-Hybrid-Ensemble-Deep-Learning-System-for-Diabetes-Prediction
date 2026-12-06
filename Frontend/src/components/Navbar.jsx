@@ -48,7 +48,7 @@ const Navbar = ({ onMenuToggle, isSidebarOpen = false }) => {
               <Activity className="w-5 h-5 text-white" />
             </div>
             <span className="font-heading font-bold text-xl bg-gradient-to-r from-accent-500 to-accent-400 bg-clip-text text-transparent">
-              XAI-HEDL
+              GlycoSage
             </span>
           </Link>
         </div>

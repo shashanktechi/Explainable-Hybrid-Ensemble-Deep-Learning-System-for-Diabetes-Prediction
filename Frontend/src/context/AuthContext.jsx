@@ -3,22 +3,27 @@ import { apiLogin, apiRegister, apiGetMe } from '../services/api';
 
 const AuthContext = createContext(null);
 
+function readStoredUser() {
+  try {
+    const storedToken = localStorage.getItem('xai_hedl_token');
+    const storedUser = localStorage.getItem('xai_hedl_user');
+    return storedToken && storedUser ? JSON.parse(storedUser) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem('xai_hedl_token'));
-  const [user, setUser] = useState(() => {
-    try {
-      const storedToken = localStorage.getItem('xai_hedl_token');
-      const storedUser = localStorage.getItem('xai_hedl_user');
-      return storedToken && storedUser ? JSON.parse(storedUser) : null;
-    } catch {
-      return null;
-    }
-  });
-  const [loading] = useState(false);
+  const [user, setUser] = useState(readStoredUser);
+  const [loading, setLoading] = useState(() => Boolean(localStorage.getItem('xai_hedl_token')));
 
-  // Verify stored token against /api/auth/me in the background on mount
+  // Restore / validate stored session on mount so route guards wait when a token exists
+  // (including when cached xai_hedl_user is absent or corrupt).
   useEffect(() => {
-    if (!token) return;
+    const initialToken = localStorage.getItem('xai_hedl_token');
+    if (!initialToken) return;
+
     let cancelled = false;
     apiGetMe()
       .then((res) => {
@@ -28,12 +33,18 @@ export function AuthProvider({ children }) {
         }
       })
       .catch(() => {
-        // Token expired / invalid — handled by 401 interceptor
+        // 401 token cleanup & redirect are handled in api.js when tokens match
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
       });
+
     return () => {
       cancelled = true;
     };
-  }, [token]);
+  }, []);
 
   const login = useCallback(async (email, password) => {
     const res = await apiLogin({ email, password });
@@ -41,6 +52,7 @@ export function AuthProvider({ children }) {
     const userData = res.data.user;
     setToken(authToken);
     setUser(userData);
+    setLoading(false);
     localStorage.setItem('xai_hedl_token', authToken);
     localStorage.setItem('xai_hedl_user', JSON.stringify(userData));
     return userData;
@@ -54,6 +66,7 @@ export function AuthProvider({ children }) {
   const logout = useCallback(() => {
     setToken(null);
     setUser(null);
+    setLoading(false);
     localStorage.removeItem('xai_hedl_token');
     localStorage.removeItem('xai_hedl_user');
   }, []);
@@ -78,4 +91,3 @@ export function useAuth() {
 }
 
 export default AuthContext;
-

@@ -1,6 +1,7 @@
 param(
     [switch]$UseTrainedModel,
-    [switch]$UseConfiguredSmtp
+    [Alias("UseConfiguredSmtp")]
+    [switch]$UseConfiguredEmail
 )
 
 $ErrorActionPreference = "Stop"
@@ -12,11 +13,9 @@ $env:PYTHONPATH = $projectRoot
 # This script always points at a disposable temp database and resets it.
 $env:DATABASE_URL = "sqlite:///$($testDb -replace '\\','/')"
 $env:JWT_SECRET = "local-only-postman-test-secret-do-not-deploy"
-if (-not $UseConfiguredSmtp) {
-    $env:SMTP_HOST = ""
-    $env:SMTP_USERNAME = ""
-    $env:SMTP_PASSWORD = ""
-    $env:SMTP_FROM_EMAIL = ""
+if (-not $UseConfiguredEmail) {
+    $env:BREVO_API_KEY = ""
+    $env:EMAIL_FROM = ""
 }
 
 if ($UseTrainedModel) {

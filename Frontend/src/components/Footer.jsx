@@ -43,7 +43,7 @@ const Footer = () => {
                 <Activity className="w-5 h-5 text-white" />
               </div>
               <span className="font-heading font-bold text-xl bg-gradient-to-r from-accent-500 to-accent-400 bg-clip-text text-transparent">
-                XAI-HEDL
+                GlycoSage
               </span>
             </Link>
             <p className="text-sm text-slate-400 leading-relaxed max-w-xs">
@@ -77,7 +77,7 @@ const Footer = () => {
         {/* Bottom Bar */}
         <div className="border-t border-white/5 py-6 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-sm text-slate-500">
-            &copy; {CURRENT_YEAR} XAI-HEDL. All rights reserved.
+            &copy; {CURRENT_YEAR} GlycoSage. All rights reserved.
           </p>
           <p className="text-sm text-slate-500">
             Built for{' '}

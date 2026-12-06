@@ -37,7 +37,14 @@ class EnsemblePredictor:
                          for prep, model in self.bundle["bases"].values()]
         return self.bundle["meta"].predict_proba(np.hstack(probabilities))
 
-    def explain(self, features: dict, *, lime_samples: int = 1500):
+    def explain(
+        self,
+        features: dict,
+        *,
+        lime_samples: int = 500,
+        shap_background_samples: int = 16,
+        shap_nsamples: int = 50,
+    ):
         """Return model-agnostic local SHAP and LIME contributions for diabetic risk."""
         try:
             import shap
@@ -46,6 +53,11 @@ class EnsemblePredictor:
             raise RuntimeError("Install ml/requirements.txt to enable SHAP and LIME") from exc
         columns = self.bundle["features"]
         background = pd.DataFrame(self.bundle["explanation_background"])[columns]
+        if shap_background_samples > 0 and len(background) > shap_background_samples:
+            background = background.sample(
+                n=shap_background_samples,
+                random_state=self.bundle.get("seed", 42),
+            )
         row = pd.DataFrame([{name: features.get(name) for name in columns}]).reindex(columns=columns)
         categorical = [name for name in columns if not pd.api.types.is_numeric_dtype(background[name])]
         category_maps = {name: list(pd.unique(background[name].dropna().astype(str))) for name in categorical}
@@ -95,7 +107,7 @@ class EnsemblePredictor:
             return np.column_stack(mapped_columns)
 
         explain = shap.KernelExplainer(predict, background_matrix.to_numpy(dtype=float))
-        shap_result = explain.shap_values(row_matrix.to_numpy(dtype=float), nsamples=100)
+        shap_result = explain.shap_values(row_matrix.to_numpy(dtype=float), nsamples=shap_nsamples)
         if isinstance(shap_result, list):
             shap_row = np.asarray(shap_result[class_index]).reshape(-1)
         else:

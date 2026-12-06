@@ -323,26 +323,15 @@ export default function RiskScoreGauge({ score = 0, riskBand = 'Low', animated =
       )}
 
       {show3D ? (
-        <div className="relative flex items-center justify-center">
-          <WebGLErrorBoundary fallback={fallback2D}>
-            <Suspense fallback={fallback2D}>
-              <RiskScoreGauge3D
-                score={clampedScore}
-                riskBand={normalizedBand}
-                animated={effectiveAnimated}
-              />
-            </Suspense>
-          </WebGLErrorBoundary>
-          {/* Accessible centered numeric readout over the 3D arc */}
-          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pt-5">
-            <span className="font-heading text-4xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">
-              {Math.round(clampedScore)}
-            </span>
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              out of 100
-            </span>
-          </div>
-        </div>
+        <WebGLErrorBoundary fallback={fallback2D}>
+          <Suspense fallback={fallback2D}>
+            <RiskScoreGauge3D
+              score={clampedScore}
+              riskBand={normalizedBand}
+              animated={effectiveAnimated}
+            />
+          </Suspense>
+        </WebGLErrorBoundary>
       ) : (
         fallback2D
       )}

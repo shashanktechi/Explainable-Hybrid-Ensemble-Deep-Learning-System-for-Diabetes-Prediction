@@ -15,7 +15,7 @@ from database.db_connection import get_db
 logger = get_logger(__name__)
 
 app = FastAPI(
-    title="XAI-HEDL API",
+    title="GlycoSage API",
     description="Explainable Hybrid Ensemble Deep Learning System for Diabetes Prediction",
     version="0.1.0",
 )

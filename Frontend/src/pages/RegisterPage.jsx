@@ -165,7 +165,7 @@ export default function RegisterPage() {
                 Create Account
               </h1>
               <p className="mt-1 font-body text-sm text-slate-600 dark:text-slate-400">
-                Join XAI-HEDL to start predicting
+                Join GlycoSage to start predicting
               </p>
             </div>
           </div>

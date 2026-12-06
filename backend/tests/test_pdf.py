@@ -102,3 +102,47 @@ def test_otp_email_includes_html_alternative_with_code():
     assert "654321" in plain_part.get_content()
     assert "#0B1F3A" in html_content
     assert "#14B8A6" in html_content
+
+
+def test_brevo_http_send_otp_and_report(monkeypatch):
+    from backend.app.services import email_service
+
+    monkeypatch.setattr(email_service.settings, "brevo_api_key", "test-brevo-key")
+    monkeypatch.setattr(email_service.settings, "email_from", "noreply@example.com")
+
+    captured = []
+
+    class DummyResp:
+        status_code = 201
+
+        def raise_for_status(self):
+            return None
+
+    def fake_post(url, headers=None, json=None, timeout=None):
+        captured.append({"url": url, "headers": headers, "json": json, "timeout": timeout})
+        return DummyResp()
+
+    monkeypatch.setattr(email_service.requests, "post", fake_post)
+
+    email_service.send_otp_email("doc@example.com", "email_verification", "987654", 10)
+    email_service.send_report_email(
+        "patient@example.com",
+        "Alice",
+        b"%PDF-1.4 sample",
+        generated_at="2026-12-06",
+        filename="report.pdf",
+    )
+
+    assert len(captured) == 2
+    otp_call, report_call = captured
+    assert otp_call["url"] == email_service.BREVO_EMAIL_API_URL
+    assert otp_call["headers"]["api-key"] == "test-brevo-key"
+    assert otp_call["json"]["sender"]["email"] == "noreply@example.com"
+    assert otp_call["json"]["to"] == [{"email": "doc@example.com"}]
+    assert "987654" in otp_call["json"]["htmlContent"]
+    assert "GlycoSage" in otp_call["json"]["subject"]
+
+    assert report_call["json"]["to"] == [{"email": "patient@example.com"}]
+    assert "Alice" in report_call["json"]["subject"]
+    assert len(report_call["json"]["attachment"]) == 1
+    assert report_call["json"]["attachment"][0]["name"] == "report.pdf"

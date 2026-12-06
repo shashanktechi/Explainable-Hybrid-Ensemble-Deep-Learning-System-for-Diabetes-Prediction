@@ -7,7 +7,7 @@ on:
     branches: ["**"]
 
 jobs:
-  # ── Python: backend + ml tests ─────────────────────────────────────────────
+  # ── Python: backend + ml tests (stub mode for fast deterministic API tests) ──
   python-tests:
     name: "pytest (backend + ml)"
     runs-on: ubuntu-latest
@@ -37,9 +37,60 @@ jobs:
           JWT_SECRET: "ci-testing-secret-not-for-production"
           MODEL_VERSION: "stub-v0"
           USE_STUB_MODEL: "true"
-          MODEL_ARTIFACT_PATH: "ml/saved_models/pima-v1/xai_hedl.joblib"
+          MODEL_ARTIFACT_PATH: "ml/saved_models/idpd-v1/xai_hedl.joblib"
           LOG_LEVEL: "WARNING"
         run: python -m pytest backend/tests ml/tests -v --tb=short
+
+  # ── Real Model Smoke Check (matches Render production USE_STUB_MODEL=false) ──
+  real-model-smoke:
+    name: "RealPredictor startup smoke (USE_STUB_MODEL=false)"
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: |
+            backend/requirements.txt
+            ml/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          pip install -r backend/requirements.txt
+          pip install -r ml/requirements.txt
+
+      - name: Train idpd-v1 ensemble artifact (mirrors Docker pre-deploy build)
+        env:
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+          LOKY_MAX_CPU_COUNT: "1"
+        run: |
+          python -m ml.train \
+            --csv database/idpd-i.csv \
+            --label CLASS \
+            --features age gender bmi hba1c \
+            --feature-map '{"AGE":"age","Gender":"gender","BMI":"bmi","HbA1c":"hba1c"}' \
+            --class-map '{"N":"Non-Diabetic","P":"Pre-Diabetic","Y":"Diabetic"}' \
+            --resampling smote \
+            --output ml/saved_models/idpd-v1 \
+            --seed 42
+
+      - name: Verify RealPredictor loads at import time from repo root and backend/
+        env:
+          PYTHONPATH: "${{ github.workspace }}"
+          DATABASE_URL: "sqlite:///./ci_smoke.db"
+          JWT_SECRET: "ci-testing-secret-not-for-production"
+          MODEL_VERSION: "idpd-v1"
+          USE_STUB_MODEL: "false"
+          MODEL_ARTIFACT_PATH: "ml/saved_models/idpd-v1/xai_hedl.joblib"
+        run: |
+          python -c "from backend.app.services import prediction_service; print('Loaded classes:', prediction_service.predictor.classes)"
+          cd backend
+          python -c "from app.services import prediction_service; print('Loaded from backend/:', prediction_service.predictor.classes)"
 
   # ── Frontend: lint + build ─────────────────────────────────────────────────
   frontend:

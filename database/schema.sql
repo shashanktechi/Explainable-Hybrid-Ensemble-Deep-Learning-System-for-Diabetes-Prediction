@@ -1,5 +1,5 @@
 -- ============================================================
--- XAI-HEDL  –  MySQL 8.0+ Schema
+-- GlycoSage (Explainable Hybrid Ensemble Deep Learning) – MySQL 8.0+ Schema
 -- UUIDs stored as CHAR(32) (hex, no dashes) — matches SQLAlchemy Uuid(native_uuid=False)
 -- Run this OR use Alembic: alembic upgrade head
 -- ============================================================
