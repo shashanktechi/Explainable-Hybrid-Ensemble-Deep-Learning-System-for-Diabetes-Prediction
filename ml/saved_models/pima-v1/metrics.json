@@ -1,18 +1,18 @@
 {
-  "accuracy": 0.7402597402597403,
-  "balanced_accuracy": 0.6935185185185185,
-  "macro_f1": 0.7006802721088435,
-  "multiclass_brier_score": 0.40777663377555085,
-  "mcc": 0.40881490876633847,
-  "log_loss": 0.6068174478160048,
-  "roc_auc_ovr_macro": 0.6411111111111112,
+  "accuracy": 0.7207792207792207,
+  "balanced_accuracy": 0.6699999999999999,
+  "macro_f1": 0.6764547808667611,
+  "multiclass_brier_score": 0.3923091179900658,
+  "mcc": 0.3616430137446603,
+  "log_loss": 0.5816310780737695,
+  "roc_auc_ovr_macro": 0.6922222222222223,
   "test_rows": 154,
   "classes": [
     "0",
     "1"
   ],
   "artifact": "xai_hedl.joblib",
-  "artifact_sha256": "7fa111ddda69bf9d16e1e88e9a8c984992e2667d2ba4c05c87b4a8a5a856ed82",
+  "artifact_sha256": "2083132ae462b27a842090b57596d807e7898628cf0ee17beb8380294bd4e7d3",
   "seed": 42,
-  "resampling": "none"
+  "resampling": "smote"
 }

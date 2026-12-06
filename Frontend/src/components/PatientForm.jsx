@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion } from 'framer-motion';
@@ -192,7 +192,7 @@ export default function PatientForm({ onSubmit, isLoading = false, defaultPatien
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(patientSchema),
@@ -235,7 +235,17 @@ export default function PatientForm({ onSubmit, isLoading = false, defaultPatien
     };
   }, []);
 
-  const currentPatientId = watch('patient_id');
+  const currentPatientId = useWatch({ control, name: 'patient_id' });
+
+  useEffect(() => {
+    if (!defaultPatientId || patients.length === 0) return;
+    const match = patients.find((p) => p.patient_id === defaultPatientId);
+    if (match) {
+      if (match.age) setValue('age', match.age, { shouldValidate: true });
+      if (match.gender) setValue('gender', match.gender, { shouldValidate: true });
+      setValue('patient_email', match.email || '', { shouldValidate: true });
+    }
+  }, [defaultPatientId, patients, setValue]);
 
   const handlePatientSelect = (e) => {
     const selectedId = e.target.value;

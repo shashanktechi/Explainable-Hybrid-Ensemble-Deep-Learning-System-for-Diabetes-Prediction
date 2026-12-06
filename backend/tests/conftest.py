@@ -11,8 +11,14 @@ SQLite compatibility:
   - DateTime() default=lambda set on models → no server-side function needed ✓
 """
 
+import os
 import uuid
 import pytest
+
+# Keep backend unit tests fast and deterministic on StubPredictor even when
+# config.py defaults to USE_STUB_MODEL=false for production.
+os.environ.setdefault("USE_STUB_MODEL", "true")
+os.environ.setdefault("MODEL_VERSION", "stub-v0")
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker

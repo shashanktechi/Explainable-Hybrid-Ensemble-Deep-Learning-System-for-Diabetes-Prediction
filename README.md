@@ -29,9 +29,9 @@ An explainable, multi-dataset diabetes risk prediction system combining a hybrid
 ---
 
 ## Overview
-This project implements a four-model hybrid ensemble (DNN, XGBoost, and LightGBM base learners with a Stack-DNN meta-learner), with SHAP and LIME explanations, risk scoring, and recommendations. The repository does not contain a clinical dataset, and no clinical performance, generalization, or training-time advantage has yet been established.
+This project implements a four-model hybrid ensemble (DNN, XGBoost, and LightGBM base learners with a Stack-DNN meta-learner), with SHAP and LIME explanations, risk scoring, and recommendations. No clinical performance, generalization, or training-time speedup claim (such as an unverified 3–5× speedup) is asserted without external benchmark evidence.
 
-The training package supports explicitly configured binary and multiclass datasets. Evaluation on external clinical datasets remains necessary before making generalization claims.
+The training package supports explicitly configured binary (`PIMA-IDD-I`) and multiclass (`IDPD-I`) datasets. **DDFH-G (`database/diabetes.csv`) is deliberately excluded from independent training and evaluation** because an audit of its 2,000 rows showed 1,256 exact duplicates and 734 of its 744 unique rows duplicate `PIMA-IDD-I` rows, which would introduce train/test leakage if treated as an external cohort. Evaluation on external clinical datasets remains necessary before making generalization claims.
 
 ## Features
 - 🧠 **Hybrid ensemble**: DNN + XGBoost + LightGBM base learners → Stack-DNN meta-learner
@@ -100,6 +100,25 @@ The project-structure PDF referenced by the original specification was not inclu
 - Node.js 18+
 - PostgreSQL or MySQL
 - Git
+
+### Run with Docker
+
+Run the full FastAPI backend + MySQL 8 database + ML runtime with two commands:
+
+```bash
+cp .env.docker.example .env   # then fill in MYSQL_* / JWT_SECRET / DATABASE_URL passwords
+docker compose up --build
+```
+
+The API will wait for MySQL, apply Alembic migrations automatically, and serve at `http://localhost:8000` (health check: `GET /api/health`, Swagger UI: `/docs`).
+
+To switch from the default stub model (`USE_STUB_MODEL=true`) to the real trained ensemble + Kernel SHAP/LIME:
+
+```bash
+docker compose --profile train run trainer
+```
+
+Then set `USE_STUB_MODEL=false`, `MODEL_VERSION=idpd-v1`, and `MODEL_ARTIFACT_PATH=ml/saved_models/idpd-v1/xai_hedl.joblib` in `.env`, and run `docker compose up --build` again.
 
 ### 1. Clone the repo
 ```bash
@@ -185,11 +204,11 @@ Set the collection variable `expectedExplanation` to `Kernel SHAP + LIME` for th
 
 No dataset files are bundled in this checkout. Dataset names and public links below are project notes; confirm source versions, licenses, target definitions, and column mappings before training. Training does not infer target or feature columns.
 
-| Dataset | Size | Source |
+| Dataset | Size | Status / Source |
 |---|---|---|
-| **PIMA-IDD-I** (Pima Indians Diabetes Database) | 768 rows, binary | [Kaggle](https://www.kaggle.com/datasets/uciml/pima-indians-diabetes-database) |
-| **DDFH-G** (Diabetes Dataset, Frankfurt Hospital, Germany) | 2,000 rows, binary | [Kaggle](https://www.kaggle.com/datasets/johndasilva/diabetes) |
-| **IDPD-I** (Iraqi Diabetes Patients Dataset) | 1,000 rows, 3-class | [Mendeley Data](https://data.mendeley.com/datasets/wj9rwkp9c2/1) (official source — cite this, not Kaggle mirrors) |
+| **PIMA-IDD-I** (Pima Indians Diabetes Database) | 768 rows, binary | Trained (`pima-v1`) · [Kaggle](https://www.kaggle.com/datasets/uciml/pima-indians-diabetes-database) |
+| **DDFH-G** (Diabetes Dataset, Frankfurt Hospital, Germany) | 2,000 rows, binary | Deliberately excluded (734/744 unique rows duplicate PIMA-IDD-I) · [Kaggle](https://www.kaggle.com/datasets/johndasilva/diabetes) |
+| **IDPD-I** (Iraqi Diabetes Patients Dataset) | 1,000 rows, 3-class | Trained (`idpd-v1`) · [Mendeley Data](https://data.mendeley.com/datasets/wj9rwkp9c2/1) (official source — cite this, not Kaggle mirrors) |
 
 ## Project Timeline
 

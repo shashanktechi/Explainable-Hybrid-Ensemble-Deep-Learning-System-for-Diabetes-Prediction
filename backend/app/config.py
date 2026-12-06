@@ -37,10 +37,10 @@ class Settings(BaseSettings):
     # CORS
     cors_origins: str = "http://localhost:3000"  # comma-separated if multiple
 
-    # ML stub
-    model_version: str = "stub-v0"
-    use_stub_model: bool = True
-    model_artifact_path: str = "ml/saved_models/xai_hedl.joblib"
+    # ML model (serves real ensemble artifact by default; set USE_STUB_MODEL=true for stub mode)
+    model_version: str = "idpd-v1"
+    use_stub_model: bool = False
+    model_artifact_path: str = "ml/saved_models/idpd-v1/xai_hedl.joblib"
 
     # Logging
     log_level: str = "INFO"

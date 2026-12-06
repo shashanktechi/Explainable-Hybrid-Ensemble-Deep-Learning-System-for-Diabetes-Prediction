@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { Stethoscope, ShieldCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
 import PatientForm from '../components/PatientForm';
-import { apiPredict, apiGetPatients, apiCreatePatient } from '../services/api';
+import { apiPredict, apiGetPatients, apiGetPatient, apiCreatePatient, apiUpdatePatient } from '../services/api';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
@@ -47,6 +47,31 @@ export default function PredictPage() {
             email: patientEmail?.trim() || undefined,
           });
           resolvedPatientId = created.data.patient_id;
+        }
+      }
+
+      // If predicting for an existing patient whose age, gender, or email changed in the form,
+      // persist the updated demographics first instead of silently dropping them.
+      if (!USE_MOCK && resolvedPatientId && UUID_REGEX.test(resolvedPatientId)) {
+        try {
+          const existingRes = await apiGetPatient(resolvedPatientId);
+          const current = existingRes.data;
+          const updates = {};
+          if (formData.age != null && Number(formData.age) !== Number(current.age)) {
+            updates.age = formData.age;
+          }
+          if (formData.gender && formData.gender !== current.gender) {
+            updates.gender = formData.gender;
+          }
+          const trimmedEmail = patientEmail?.trim();
+          if (trimmedEmail && trimmedEmail !== (current.email || '')) {
+            updates.email = trimmedEmail;
+          }
+          if (Object.keys(updates).length > 0) {
+            await apiUpdatePatient(resolvedPatientId, updates);
+          }
+        } catch {
+          // If lookup/update fails, let /api/predict surface the authoritative error
         }
       }
 

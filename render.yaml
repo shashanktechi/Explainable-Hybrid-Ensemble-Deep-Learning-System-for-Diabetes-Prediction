@@ -16,10 +16,10 @@ services:
       - key: CORS_ORIGINS
         sync: false          # e.g. https://your-frontend.vercel.app
       - key: MODEL_VERSION
-        value: stub-v0
+        value: idpd-v1
       - key: USE_STUB_MODEL
-        value: "true"
+        value: "false"
       - key: MODEL_ARTIFACT_PATH
-        value: ml/saved_models/xai_hedl.joblib
+        value: ml/saved_models/idpd-v1/xai_hedl.joblib
       - key: LOG_LEVEL
         value: INFO

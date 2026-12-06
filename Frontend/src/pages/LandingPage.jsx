@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { Suspense, lazy, useEffect, useRef } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { motion, useInView, useMotionValue, useTransform, animate } from 'framer-motion';
 import {
@@ -19,6 +19,10 @@ import {
 import { useAuth } from '../context/AuthContext';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import WebGLErrorBoundary from '../components/three/WebGLErrorBoundary';
+import { isLowEndDevice, supportsWebGL } from '../utils/webgl';
+
+const HeroMoleculeCanvas = lazy(() => import('../components/three/HeroMoleculeCanvas'));
 
 /* ─────────────────────────── Animated Counter ─────────────────────────── */
 function AnimatedCounter({ value, suffix = '', decimals = 0, duration = 2 }) {
@@ -391,17 +395,17 @@ export default function LandingPage() {
     {
       icon: Database,
       title: 'Multi-Source Datasets',
-      description: 'PIMA, BRFSS, and synthetic data for robust training',
+      description: 'PIMA-IDD-I and IDPD-I (3-class) cohorts for binary & pre-diabetic modeling',
     },
     {
       icon: Filter,
       title: 'Advanced Preprocessing',
-      description: 'SMOTE oversampling, feature scaling, outlier handling',
+      description: 'Mean zero-imputation, MinMax (0–1) scaling, Extra Trees selection, SMOTE',
     },
     {
       icon: Layers,
       title: 'Hybrid Base Models',
-      description: 'XGBoost, LightGBM, CatBoost, BiLSTM, TabNet ensemble',
+      description: 'DNN (MLP), XGBoost, and LightGBM out-of-fold ensemble learners',
     },
     {
       icon: Brain,
@@ -448,7 +452,15 @@ export default function LandingPage() {
 
       {/* ══════════════════════ HERO SECTION ══════════════════════════════ */}
       <section className="relative gradient-mesh overflow-hidden">
-        <FloatingParticles />
+        {supportsWebGL() && !isLowEndDevice() ? (
+          <WebGLErrorBoundary fallback={<FloatingParticles />}>
+            <Suspense fallback={<FloatingParticles />}>
+              <HeroMoleculeCanvas />
+            </Suspense>
+          </WebGLErrorBoundary>
+        ) : (
+          <FloatingParticles />
+        )}
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-20 md:pt-36 md:pb-28 lg:pt-40 lg:pb-32">
           <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-16">

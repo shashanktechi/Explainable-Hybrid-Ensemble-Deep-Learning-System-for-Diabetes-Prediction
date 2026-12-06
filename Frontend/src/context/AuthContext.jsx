@@ -4,33 +4,36 @@ import { apiLogin, apiRegister, apiGetMe } from '../services/api';
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
   const [token, setToken] = useState(() => localStorage.getItem('xai_hedl_token'));
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(() => {
+    try {
+      const storedToken = localStorage.getItem('xai_hedl_token');
+      const storedUser = localStorage.getItem('xai_hedl_user');
+      return storedToken && storedUser ? JSON.parse(storedUser) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [loading] = useState(false);
 
-  // Hydrate user from stored token on mount
+  // Verify stored token against /api/auth/me in the background on mount
   useEffect(() => {
-    const storedToken = localStorage.getItem('xai_hedl_token');
-    const storedUser = localStorage.getItem('xai_hedl_user');
-
-    if (storedToken && storedUser) {
-      setToken(storedToken);
-      setUser(JSON.parse(storedUser));
-      setLoading(false);
-      // Optionally verify token is still valid
-      apiGetMe()
-        .then((res) => {
+    if (!token) return;
+    let cancelled = false;
+    apiGetMe()
+      .then((res) => {
+        if (!cancelled) {
           setUser(res.data);
           localStorage.setItem('xai_hedl_user', JSON.stringify(res.data));
-        })
-        .catch(() => {
-          // Token expired / invalid — clear silently
-          // (401 interceptor will handle redirect)
-        });
-    } else {
-      setLoading(false);
-    }
-  }, []);
+        }
+      })
+      .catch(() => {
+        // Token expired / invalid — handled by 401 interceptor
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
 
   const login = useCallback(async (email, password) => {
     const res = await apiLogin({ email, password });

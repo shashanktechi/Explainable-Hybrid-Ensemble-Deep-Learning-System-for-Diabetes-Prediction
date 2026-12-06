@@ -714,29 +714,34 @@ export default function PatientProfilePage() {
   const [loading, setLoading] = useState(!!id);
 
   useEffect(() => {
-    if (!id) {
-      setLoading(false);
-      return;
-    }
+    if (!id) return;
+    let cancelled = false;
 
-    const fetchPatient = async () => {
-      setLoading(true);
-      try {
-        const res = await apiGetPatient(id);
-        setPatient(res.data);
-      } catch (err) {
-        toast.error(
-          err.response?.status === 404
-            ? 'Patient not found.'
-            : 'Failed to load patient data.'
-        );
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
+    apiGetPatient(id)
+      .then((res) => {
+        if (!cancelled) {
+          setPatient(res.data);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          toast.error(
+            err.response?.status === 404
+              ? 'Patient not found.'
+              : 'Failed to load patient data.'
+          );
+          console.error(err);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
     };
-
-    fetchPatient();
   }, [id]);
 
   if (!id) {

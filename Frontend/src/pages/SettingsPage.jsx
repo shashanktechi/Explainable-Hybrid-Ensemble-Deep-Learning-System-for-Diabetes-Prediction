@@ -283,7 +283,7 @@ function ChangePasswordSection() {
 
 // ── Appearance Section ──
 function AppearanceSection() {
-  const { theme, toggleTheme, isDark } = useTheme();
+  const { toggleTheme, isDark } = useTheme();
 
   return (
     <motion.div

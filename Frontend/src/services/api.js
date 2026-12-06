@@ -50,14 +50,14 @@ const MOCK_USER = {
 const MOCK_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhMWIyYzNkNC1lNWY2LTc4OTAtYWJjZC1lZjEyMzQ1Njc4OTAiLCJleHAiOjk5OTk5OTk5OTl9.mock';
 
 const MOCK_PATIENTS = [
-  { patient_id: 'p1', patient_code: 'PAT-000001', full_name: 'Rajesh Kumar', age: 52, gender: 'M', contact_number: '+91-9876543210', created_by: MOCK_USER.user_id, created_at: '2024-09-01T10:00:00Z' },
-  { patient_id: 'p2', patient_code: 'PAT-000002', full_name: 'Priya Sharma', age: 45, gender: 'F', contact_number: '+91-9876543211', created_by: MOCK_USER.user_id, created_at: '2024-09-05T11:30:00Z' },
-  { patient_id: 'p3', patient_code: 'PAT-000003', full_name: 'Amjad Khan', age: 61, gender: 'M', contact_number: '+91-9876543212', created_by: MOCK_USER.user_id, created_at: '2024-09-10T14:00:00Z' },
-  { patient_id: 'p4', patient_code: 'PAT-000004', full_name: 'Lakshmi Devi', age: 38, gender: 'F', contact_number: '+91-9876543213', created_by: MOCK_USER.user_id, created_at: '2024-09-15T09:00:00Z' },
-  { patient_id: 'p5', patient_code: 'PAT-000005', full_name: 'Vikram Singh', age: 55, gender: 'M', contact_number: '+91-9876543214', created_by: MOCK_USER.user_id, created_at: '2024-09-20T16:00:00Z' },
-  { patient_id: 'p6', patient_code: 'PAT-000006', full_name: 'Fatima Begum', age: 48, gender: 'F', contact_number: '+91-9876543215', created_by: MOCK_USER.user_id, created_at: '2024-10-01T08:30:00Z' },
-  { patient_id: 'p7', patient_code: 'PAT-000007', full_name: 'Suresh Patel', age: 67, gender: 'M', contact_number: '+91-9876543216', created_by: MOCK_USER.user_id, created_at: '2024-10-05T13:00:00Z' },
-  { patient_id: 'p8', patient_code: 'PAT-000008', full_name: 'Ananya Reddy', age: 34, gender: 'F', contact_number: '+91-9876543217', created_by: MOCK_USER.user_id, created_at: '2024-10-10T10:30:00Z' },
+  { patient_id: 'p1', patient_code: 'PAT-000001', full_name: 'Rajesh Kumar', age: 52, gender: 'M', contact_number: '+91-9876543210', email: 'rajesh.kumar@example.com', created_by: MOCK_USER.user_id, created_at: '2024-09-01T10:00:00Z' },
+  { patient_id: 'p2', patient_code: 'PAT-000002', full_name: 'Priya Sharma', age: 45, gender: 'F', contact_number: '+91-9876543211', email: 'priya.sharma@example.com', created_by: MOCK_USER.user_id, created_at: '2024-09-05T11:30:00Z' },
+  { patient_id: 'p3', patient_code: 'PAT-000003', full_name: 'Amjad Khan', age: 61, gender: 'M', contact_number: '+91-9876543212', email: 'amjad.khan@example.com', created_by: MOCK_USER.user_id, created_at: '2024-09-10T14:00:00Z' },
+  { patient_id: 'p4', patient_code: 'PAT-000004', full_name: 'Lakshmi Devi', age: 38, gender: 'F', contact_number: '+91-9876543213', email: null, created_by: MOCK_USER.user_id, created_at: '2024-09-15T09:00:00Z' },
+  { patient_id: 'p5', patient_code: 'PAT-000005', full_name: 'Vikram Singh', age: 55, gender: 'M', contact_number: '+91-9876543214', email: null, created_by: MOCK_USER.user_id, created_at: '2024-09-20T16:00:00Z' },
+  { patient_id: 'p6', patient_code: 'PAT-000006', full_name: 'Fatima Begum', age: 48, gender: 'F', contact_number: '+91-9876543215', email: null, created_by: MOCK_USER.user_id, created_at: '2024-10-01T08:30:00Z' },
+  { patient_id: 'p7', patient_code: 'PAT-000007', full_name: 'Suresh Patel', age: 67, gender: 'M', contact_number: '+91-9876543216', email: null, created_by: MOCK_USER.user_id, created_at: '2024-10-05T13:00:00Z' },
+  { patient_id: 'p8', patient_code: 'PAT-000008', full_name: 'Ananya Reddy', age: 34, gender: 'F', contact_number: '+91-9876543217', email: null, created_by: MOCK_USER.user_id, created_at: '2024-10-10T10:30:00Z' },
 ];
 
 const MOCK_PREDICTIONS = [
@@ -83,8 +83,8 @@ const MOCK_PREDICTIONS = [
       { category: 'diet', text: 'Increase dietary fiber to 25-30g/day through vegetables, oats, and flaxseeds to improve glycemic control.' },
       { category: 'lifestyle', text: 'Begin 150 minutes/week of moderate-intensity aerobic exercise (brisk walking, cycling). Split into 30-min sessions, 5 days/week.' },
       { category: 'lifestyle', text: 'Aim for 7-8 hours of quality sleep per night. Poor sleep directly worsens insulin resistance.' },
-      { category: 'follow-up', text: 'Schedule HbA1c retest in 8 weeks. If HbA1c > 6.5% on retest, initiate pharmacological intervention discussion.' },
-      { category: 'follow-up', text: 'Refer to certified diabetes educator for comprehensive self-management training.' },
+      { category: 'follow_up', text: 'Schedule HbA1c retest in 8 weeks. If HbA1c > 6.5% on retest, initiate pharmacological intervention discussion.' },
+      { category: 'follow_up', text: 'Refer to certified diabetes educator for comprehensive self-management training.' },
     ],
     created_at: '2024-10-28T14:30:00Z',
   },
@@ -110,7 +110,7 @@ const MOCK_PREDICTIONS = [
       { category: 'diet', text: 'Limit refined sugar and processed foods. Aim for no more than 25g of added sugars per day.' },
       { category: 'lifestyle', text: 'Achieve and maintain a 5-7% body weight reduction over the next 6 months through combined diet and exercise.' },
       { category: 'lifestyle', text: 'Include resistance training 2-3 times per week to improve insulin sensitivity.' },
-      { category: 'follow-up', text: 'Repeat fasting glucose and HbA1c in 12 weeks. Monitor BMI trend monthly.' },
+      { category: 'follow_up', text: 'Repeat fasting glucose and HbA1c in 12 weeks. Monitor BMI trend monthly.' },
     ],
     created_at: '2024-10-27T09:15:00Z',
   },
@@ -134,7 +134,7 @@ const MOCK_PREDICTIONS = [
     recommendations: [
       { category: 'diet', text: 'Maintain current balanced diet. Continue regular intake of fruits, vegetables, and whole grains.' },
       { category: 'lifestyle', text: 'Continue regular physical activity. Consider adding mindfulness or stress management practices.' },
-      { category: 'follow-up', text: 'Annual routine screening recommended given age-related risk factors. Next check-up in 12 months.' },
+      { category: 'follow_up', text: 'Annual routine screening recommended given age-related risk factors. Next check-up in 12 months.' },
     ],
     created_at: '2024-10-25T11:00:00Z',
   },
@@ -158,7 +158,7 @@ const MOCK_PREDICTIONS = [
     recommendations: [
       { category: 'diet', text: 'Reduce portion sizes and follow a structured meal plan with 3 main meals and 2 healthy snacks.' },
       { category: 'lifestyle', text: 'Begin a walking program: start with 20 minutes daily, increase to 45 minutes over 8 weeks.' },
-      { category: 'follow-up', text: 'Schedule oral glucose tolerance test (OGTT) for comprehensive assessment in 6 weeks.' },
+      { category: 'follow_up', text: 'Schedule oral glucose tolerance test (OGTT) for comprehensive assessment in 6 weeks.' },
     ],
     created_at: '2024-10-22T16:45:00Z',
   },
@@ -184,8 +184,8 @@ const MOCK_PREDICTIONS = [
       { category: 'diet', text: 'Increase protein intake to 1.2g/kg body weight from lean sources (chicken, fish, legumes).' },
       { category: 'lifestyle', text: 'Urgent: Begin structured exercise program immediately. Combine aerobic and resistance training.' },
       { category: 'lifestyle', text: 'Monitor blood glucose at home twice daily (fasting and 2-hour post-meal).' },
-      { category: 'follow-up', text: 'Urgent endocrinology referral recommended. Consider metformin initiation discussion.' },
-      { category: 'follow-up', text: 'Complete diabetic screening panel: eye exam, kidney function, lipid profile within 2 weeks.' },
+      { category: 'follow_up', text: 'Urgent endocrinology referral recommended. Consider metformin initiation discussion.' },
+      { category: 'follow_up', text: 'Complete diabetic screening panel: eye exam, kidney function, lipid profile within 2 weeks.' },
     ],
     created_at: '2024-10-20T10:30:00Z',
   },
@@ -340,8 +340,8 @@ const mockApi = {
             { category: 'diet', text: 'Increase dietary fiber to 25–30g/day through leafy greens, oats, and chia/flaxseeds.' },
             { category: 'lifestyle', text: 'Initiate 150 minutes/week of moderate-intensity aerobic exercise combined with twice-weekly resistance training.' },
             { category: 'lifestyle', text: 'Monitor fasting and 2-hour post-prandial blood glucose daily and maintain a log.' },
-            { category: 'follow-up', text: 'Schedule confirmatory HbA1c and fasting lipid panel within 2–4 weeks.' },
-            { category: 'follow-up', text: 'Discuss pharmacotherapy initiation and diabetes self-management education referral.' },
+            { category: 'follow_up', text: 'Schedule confirmatory HbA1c and fasting lipid panel within 2–4 weeks.' },
+            { category: 'follow_up', text: 'Discuss pharmacotherapy initiation and diabetes self-management education referral.' },
           ]
         : risk_band === 'Moderate'
           ? [
@@ -349,12 +349,12 @@ const mockApi = {
               { category: 'diet', text: 'Limit added sugars to under 25g/day and replace refined grains with high-fiber whole grains.' },
               { category: 'lifestyle', text: 'Target a gradual 5–7% body weight reduction over 6 months via 30 minutes of daily brisk walking.' },
               { category: 'lifestyle', text: 'Prioritize 7–8 hours of consistent sleep to support insulin sensitivity.' },
-              { category: 'follow-up', text: 'Repeat fasting plasma glucose and HbA1c in 12 weeks to evaluate trajectory.' },
+              { category: 'follow_up', text: 'Repeat fasting plasma glucose and HbA1c in 12 weeks to evaluate trajectory.' },
             ]
           : [
               { category: 'diet', text: 'Maintain balanced nutrition with abundant vegetables, whole grains, and lean proteins.' },
               { category: 'lifestyle', text: 'Continue regular physical activity (150+ min/week) and routine hydration.' },
-              { category: 'follow-up', text: 'Continue standard annual preventive metabolic screening.' },
+              { category: 'follow_up', text: 'Continue standard annual preventive metabolic screening.' },
             ];
 
     const newPrediction = {
@@ -505,7 +505,11 @@ const mockApi = {
 
   updatePatient: async (id, data) => {
     await mockDelay();
-    return { data: { patient_id: id, ...data } };
+    const target = MOCK_PATIENTS.find((p) => p.patient_id === id || p.patient_code === id);
+    if (target) {
+      Object.assign(target, data);
+    }
+    return { data: target ? { ...target } : { patient_id: id, ...data } };
   },
 };
 

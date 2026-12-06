@@ -8,7 +8,7 @@ import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.preprocessing import MinMaxScaler, OneHotEncoder
 from sklearn.feature_selection import SelectFromModel
 from sklearn.ensemble import ExtraTreesClassifier
 
@@ -59,8 +59,8 @@ def make_preprocessor(frame: pd.DataFrame, feature_columns: Sequence[str], *, se
     transforms = []
     if numeric:
         transforms.append(("numeric", Pipeline([
-            ("impute", SimpleImputer(strategy="median", add_indicator=True)),
-            ("scale", StandardScaler()),
+            ("impute", SimpleImputer(strategy="mean", add_indicator=True)),
+            ("scale", MinMaxScaler(feature_range=(0, 1))),
         ]), numeric))
     if categorical:
         transforms.append(("categorical", Pipeline([

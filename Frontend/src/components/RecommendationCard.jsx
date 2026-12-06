@@ -17,7 +17,7 @@ const CATEGORY_META = {
     accentText: 'text-accent-600 dark:text-accent-400',
     borderAccent: 'border-accent-400/20',
   },
-  'follow-up': {
+  follow_up: {
     label: 'Clinical Follow-Up',
     icon: Calendar,
     accentBg: 'bg-amber-500/10 dark:bg-amber-500/15',
@@ -53,10 +53,13 @@ export default function RecommendationCard({ recommendations = [] }) {
     const groups = {
       diet: [],
       lifestyle: [],
-      'follow-up': [],
+      follow_up: [],
     };
     (recommendations || []).forEach((rec) => {
-      const cat = (rec.category || 'lifestyle').toLowerCase();
+      const cat = (rec.category || 'lifestyle')
+        .toLowerCase()
+        .trim()
+        .replace(/[\s-]+/g, '_');
       if (groups[cat]) {
         groups[cat].push(rec.text);
       } else {
@@ -99,7 +102,7 @@ export default function RecommendationCard({ recommendations = [] }) {
         animate="visible"
         className="grid grid-cols-1 lg:grid-cols-3 gap-5"
       >
-        {(['diet', 'lifestyle', 'follow-up']).map((categoryKey) => {
+        {(['diet', 'lifestyle', 'follow_up']).map((categoryKey) => {
           const meta = CATEGORY_META[categoryKey];
           const Icon = meta.icon;
           const items = grouped[categoryKey];
